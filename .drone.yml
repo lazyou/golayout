@@ -1,0 +1,33 @@
+kind: pipeline
+type: kubernetes
+name: testing
+
+steps:
+
+- name: build
+  image: golang:1.16
+  commands:
+  - "echo -n $DRONE_BUILD_NUMBER > .tags"
+  - "go env -w GO111MODULE=on"
+  - "go env -w GOPROXY=https://goproxy.cn,direct"
+  - "go mod tidy"
+  - "bash ./scripts/build.sh"
+
+- name: publish
+  image: plugins/docker
+  settings:
+    repo: registry-vpc.cn-zhangjiakou.aliyuncs.com/xxxx/golayout
+    registry: registry-vpc.cn-zhangjiakou.aliyuncs.com
+    username:
+      from_secret: docker_username
+    password:
+      from_secret: docker_password
+    dockerfile: docker/Dockerfile
+  depends_on:
+    - build
+
+trigger:
+  branch:
+  - dev
+  event:
+  - push
