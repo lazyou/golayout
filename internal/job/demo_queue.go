@@ -29,6 +29,8 @@ func (s *DemoQueue) Process() {
 	s.di.Logger.Sugar().Info("DemoQueue Process()")
 
 	_, err := s.di.Cache.InLock(s.di.CacheKey.DemoQueueLock(), func() (interface{}, error) {
+		// 注意这里是循环从队列消费，【虽然】每秒触发一次队列，但【不代表表每秒才消费一条数据】！
+		// 只要业务处理够快、消费就够块。【缺点】是终究只能一个队列，如果业务比较啰嗦，就没办法多队列
 		for {
 			pop, err := s.di.Cache.RPop(s.di.CacheKey.DemoQueue())
 			if err != nil {
