@@ -27,7 +27,7 @@ func (s *Command) Register() {
 		Short: "demoQueue",
 		Long:  `命令command + 定时cron + 队列queue`,
 		Run: func(cmd *cobra.Command, args []string) {
-			s.job.DemoQueue.Process()
+			s.job.DemoQueue.Process(0)
 		},
 	})
 }

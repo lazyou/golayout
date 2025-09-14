@@ -6,12 +6,14 @@ import (
 	"github.com/go-redis/redis/v8"
 	"golayout/internal/business"
 	"golayout/internal/container"
+	"time"
 )
 
 type (
 	DemoQueue struct {
 		di           *container.Container
 		baseBusiness *business.BaseBusiness
+		idx          int
 	}
 
 	DemoQueueStruct struct {
@@ -22,13 +24,22 @@ type (
 )
 
 func NewDemoQueue(c *container.Container) *DemoQueue {
-	return &DemoQueue{c, business.NewBaseBusiness(c)}
+	return &DemoQueue{
+		di:           c,
+		baseBusiness: business.NewBaseBusiness(c),
+	}
 }
 
-func (s *DemoQueue) Process() {
-	s.di.Logger.Sugar().Info("DemoQueue Process()")
+func (s *DemoQueue) Process(idx int) {
+	s.idx = idx
+	lockKey := s.di.CacheKey.DemoQueueLock(s.idx)
 
-	_, err := s.di.Cache.InLock(s.di.CacheKey.DemoQueueLock(), func() (interface{}, error) {
+	// s.di.Logger.Sugar().Infof("DemoQueue Process(%v)", idx)
+	_, err := s.di.Cache.InLock(lockKey, func() (interface{}, error) {
+		// 注意这里是循环从队列消费，所以虽然每秒触发一次队列，不但表每秒才消费一条数据！
+		// 只要业务处理够快、消费就够块。【缺点】是终究只能一个队列，如果业务比较啰嗦，就没办法多队列
+		// try/multi-schdule-data-race 分支尝试多个队列并发，但 go run --race cmd/main.go cron 发现了数据竞争问题【WARNING: DATA RACE】
+		// 【分析】因为自定义的定时任务多开，不像web那样 net/http【为每个 HTTP 请求启动一个独立的 goroutine】, 导致 DemoQueue.Process 只有一个实例却被【并发】调用！
 		for {
 			pop, err := s.di.Cache.RPop(s.di.CacheKey.DemoQueue())
 			if err != nil {
@@ -46,14 +57,16 @@ func (s *DemoQueue) Process() {
 				continue
 			}
 
-			s.baseBusiness.IsAdult(demo.Age)
-			s.baseBusiness.DemoBusiness.GetName(demo.Name)
+			s.di.Logger.Sugar().Infof("userId =%v, LockKey=%v, Idx=%v", demo.UserId, lockKey, s.idx)
+			time.Sleep(time.Second * 10)
+			// s.baseBusiness.IsAdult(demo.Age)
+			// s.baseBusiness.DemoBusiness.GetName(demo.Name)
 		}
 		return nil, nil
-	}, 60)
+	}, 10)
 
 	if err != nil {
-		s.di.Logger.Sugar().Errorf("DemoQueue Func Err=%v", err)
+		s.di.Logger.Sugar().Errorf("DemoQueue Func LockKey=%v Err=%v", lockKey, err)
 		return
 	}
 }

@@ -11,7 +11,7 @@ func newUserModel() model.UserModel {
 
 func TestUserModel_Updates(t *testing.T) {
 	err := newUserModel().Updates(12335173, &model.User{
-		LastTime: 1667485249,
+		Age: 18,
 	})
 
 	testPrintNameVal("err", err)

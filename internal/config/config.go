@@ -16,6 +16,7 @@ type (
 		Redis    Redis
 		Security Security
 		HashID   HashID
+		Schedule Schedule
 	}
 
 	// Server provides the server configuration.
@@ -54,6 +55,10 @@ type (
 		Alphabet  string `envconfig:"HASH_ID_ALPHABET"`
 		Salt      string `envconfig:"HASH_ID_SALT" default:"salt"`
 		MinLength int    `envconfig:"HASH_ID_MIN_LENGTH" default:"30"`
+	}
+
+	Schedule struct {
+		DemoQueueNum int `envconfig:"SCHEDULE_DEMO_QUEUE_NUM" default:"1"`
 	}
 )
 

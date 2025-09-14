@@ -125,3 +125,10 @@ SERVER_RUNMODE=debug
 * 打包镜像: `docker build -t my/golayout:v1 -f docker/Dockerfile .`
 
 * 部署: 使用 `docker compose` 部署, 把 `.env` 的配置设置到 `compose.yml` 里, 并覆盖 `ENTRYPOINT` 启动不同的服务(`api` 和 `cron` 分不同容器执行).
+
+
+
+### 【重要】尝试封装多定时任务 支持 多队列 -- 却导致【数据竞争问题】
+* `try/multi-schdule-data-race` 分支尝试多个队列并发，但 `go run --race cmd/main.go cron` 发现了数据竞争问题【`WARNING: DATA RACE`】
+
+* 【分析】因为自定义的定时任务多开，不像web那样 `net/http`【为每个 HTTP 请求启动一个独立的 goroutine】, 导致 DemoQueue.Process 只有一个实例却被【并发】调用！

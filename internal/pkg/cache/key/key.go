@@ -1,5 +1,7 @@
 package key
 
+import "fmt"
+
 const (
 	demoQueue     = "demo_queue"
 	demoQueueLock = "demo_queue_lock"
@@ -15,6 +17,6 @@ func (s *Key) DemoQueue() string {
 	return demoQueue
 }
 
-func (s *Key) DemoQueueLock() string {
-	return demoQueueLock
+func (s *Key) DemoQueueLock(idx int) string {
+	return fmt.Sprintf("%v_%v", demoQueueLock, idx)
 }

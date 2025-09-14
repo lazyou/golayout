@@ -12,6 +12,14 @@ import (
 
 var testDi = testInitDi()
 
+type NotFoundError struct {
+	File string
+}
+
+func (e *NotFoundError) Error() string {
+	return fmt.Sprintf("file %q not found", e.File)
+}
+
 func testInitDi() *container.Container {
 	// 单测需要先初始化 .env 的配置，免得走默认配置!!!
 	if err := godotenv.Load("../.env"); err != nil && !os.IsNotExist(err) {
@@ -51,9 +59,9 @@ func testPrintNameValExit(name string, val interface{}) {
 }
 
 // 数据入队列
-func testLpushDemoQueue() error {
+func testLpushDemoQueue(userId int) error {
 	arpuQueue := &job.DemoQueueStruct{
-		UserId: 999,
+		UserId: int64(userId),
 		Name:   "demo",
 		Age:    18,
 	}
