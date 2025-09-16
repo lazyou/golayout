@@ -51,9 +51,9 @@ func testPrintNameValExit(name string, val interface{}) {
 }
 
 // 数据入队列
-func testLpushDemoQueue() error {
+func testLpushDemoQueue(userId int) error {
 	arpuQueue := &job.DemoQueueStruct{
-		UserId: 999,
+		UserId: int64(userId),
 		Name:   "demo",
 		Age:    18,
 	}
