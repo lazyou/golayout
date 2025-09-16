@@ -59,7 +59,7 @@ func (s *Api) run() {
 	log.Printf("[info] start http server listening %s", endPoint)
 
 	// 等待中断信号以优雅地关闭服务器（设置 5 秒的超时时间）
-	quit := make(chan os.Signal)
+	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, os.Interrupt)
 	<-quit // 阻塞等待 终端信号
 	log.Println("Shutdown Server ...")

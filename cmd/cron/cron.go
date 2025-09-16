@@ -37,7 +37,7 @@ func (s *Cron) run() {
 
 	go c.Start()
 	// 开启协程执行定时任务, 然后阻塞代码, 直到监听到 中断信号.
-	quit := make(chan os.Signal)
+	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, os.Interrupt, os.Kill)
 	<-quit
 }
